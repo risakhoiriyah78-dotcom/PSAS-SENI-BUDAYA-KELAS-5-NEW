@@ -1,0 +1,1482 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Penilaian Sumantif Akhir Semester (PSAS) - Seni Budaya Kelas 5</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Fredoka & Nunito untuk tampilan anak SD yang ceria dan ramah dibaca -->
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <!-- Font Awesome untuk Ikon -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- jsPDF & jsPDF-AutoTable untuk Unduh PDF Bertabel -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.31/jspdf.plugin.autotable.min.js"></script>
+
+    <style>
+        body {
+            font-family: 'Nunito', sans-serif;
+            background: linear-gradient(135deg, #e0f2fe 0%, #fef9c3 50%, #fce7f3 100%);
+            min-height: 100vh;
+        }
+        h1, h2, h3, .font-display {
+            font-family: 'Fredoka', sans-serif;
+        }
+        .card-shadow {
+            box-shadow: 0 10px 25px -5px rgba(59, 130, 246, 0.15), 0 8px 10px -6px rgba(236, 72, 153, 0.1);
+        }
+        .btn-bounce:active {
+            transform: scale(0.96);
+        }
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #93c5fd;
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #60a5fa;
+        }
+    </style>
+</head>
+<body class="text-slate-800 antialiased selection:bg-amber-200">
+
+    <!-- Notifikasi Modal Kustom (Pengganti alert & confirm) -->
+    <div id="custom-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
+        <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border-4 border-amber-300 transform transition-all scale-100 text-center">
+            <div id="modal-icon" class="w-16 h-16 mx-auto mb-4 rounded-full flex items-center justify-center text-3xl bg-amber-100 text-amber-500">
+                <i class="fa-solid fa-bell"></i>
+            </div>
+            <h3 id="modal-title" class="text-2xl font-bold text-slate-800 mb-2">Perhatian!</h3>
+            <p id="modal-message" class="text-slate-600 mb-6 text-base leading-relaxed"></p>
+            <div id="modal-buttons" class="flex justify-center gap-3">
+                <button id="modal-cancel-btn" class="hidden px-5 py-2.5 rounded-2xl font-bold bg-slate-200 text-slate-700 hover:bg-slate-300 transition">Batal</button>
+                <button id="modal-ok-btn" class="px-6 py-2.5 rounded-2xl font-bold bg-gradient-to-r from-blue-500 to-indigo-600 text-white hover:from-blue-600 hover:to-indigo-700 shadow-md transition">Mengerti</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Header Utama -->
+    <header class="bg-gradient-to-r from-pink-500 via-purple-600 to-indigo-600 text-white shadow-lg sticky top-0 z-30">
+        <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <div class="bg-amber-400 text-indigo-950 w-11 h-11 rounded-2xl flex items-center justify-center text-xl font-bold shadow-md">
+                    <i class="fa-solid fa-palette"></i>
+                </div>
+                <div>
+                    <h1 class="text-lg sm:text-xl font-bold tracking-wide leading-tight">Penilaian Sumantif Akhir Semester (PSAS)</h1>
+                    <p class="text-xs sm:text-sm text-pink-100 font-semibold">Mata Pelajaran: Seni Budaya • Kelas 5 • SDN 2 Rancangkencono</p>
+                </div>
+            </div>
+
+            <!-- Timer Box (Muncul saat ujian berlangsung) -->
+            <div id="timer-container" class="hidden items-center gap-3 bg-white/15 backdrop-blur-md px-4 py-2 rounded-2xl border border-white/25">
+                <i class="fa-solid fa-clock text-amber-300 text-lg animate-pulse"></i>
+                <div>
+                    <span class="text-[10px] uppercase tracking-wider text-pink-100 block leading-none">Sisa Waktu</span>
+                    <span id="timer-display" class="text-lg sm:text-xl font-extrabold font-mono text-amber-300">90:00</span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- KONTEN UTAMA -->
+    <main class="max-w-6xl mx-auto px-4 py-6 sm:py-8">
+
+        <!-- 1. HALAMAN LOGIN / DATA PRIBADI SISWA -->
+        <section id="login-section" class="max-w-xl mx-auto">
+            <div class="bg-white rounded-3xl p-6 sm:p-8 card-shadow border-4 border-pink-200 relative overflow-hidden">
+                <!-- Dekorasi Warna -->
+                <div class="absolute -top-10 -right-10 w-32 h-32 bg-amber-300/30 rounded-full blur-xl"></div>
+                <div class="absolute -bottom-10 -left-10 w-32 h-32 bg-sky-300/30 rounded-full blur-xl"></div>
+
+                <!-- Ilustrasi Banner Ceria Siswa SD & Seni Budaya -->
+                <div class="mb-5 bg-gradient-to-r from-pink-100 via-amber-50 to-sky-100 rounded-2xl p-3 border-2 border-dashed border-pink-300 flex justify-center">
+                    <svg viewBox="0 0 420 130" class="w-full max-w-sm h-auto" xmlns="http://www.w3.org/2000/svg">
+                        <!-- Matahari & Awan -->
+                        <circle cx="370" cy="30" r="18" fill="#FBBF24" />
+                        <path d="M35,35 Q45,20 60,30 Q75,20 85,35 Z" fill="#FFFFFF" />
+                        <!-- Simbol Seni Budaya Melayang (Not Balok & Kuas) -->
+                        <text x="112" y="32" font-family="sans-serif" font-size="18" font-weight="bold" fill="#EC4899">♪</text>
+                        <text x="312" y="35" font-family="sans-serif" font-size="18" font-weight="bold" fill="#8B5CF6">♫</text>
+                        <circle cx="114" cy="54" r="5" fill="#F59E0B"/>
+                        <circle cx="312" cy="56" r="5" fill="#10B981"/>
+                        <!-- Gedung Sekolah -->
+                        <rect x="145" y="38" width="130" height="72" rx="6" fill="#F472B6" stroke="#1E293B" stroke-width="2.5"/>
+                        <polygon points="135,40 210,12 285,40" fill="#FBBF24" stroke="#1E293B" stroke-width="2.5"/>
+                        <rect x="195" y="75" width="30" height="35" fill="#FEF08A" stroke="#1E293B" stroke-width="2"/>
+                        <rect x="160" y="55" width="22" height="22" rx="3" fill="#FFFFFF" stroke="#1E293B" stroke-width="2"/>
+                        <rect x="238" y="55" width="22" height="22" rx="3" fill="#FFFFFF" stroke="#1E293B" stroke-width="2"/>
+                        <rect x="150" y="26" width="120" height="14" rx="4" fill="#FFFFFF" stroke="#1E293B" stroke-width="1.5"/>
+                        <text x="210" y="36" font-family="sans-serif" font-size="8" font-weight="bold" text-anchor="middle" fill="#1E293B">SDN 2 RANCANGKENCONO</text>
+                        <!-- Anak Laki-laki Ceria (Kiri) -->
+                        <circle cx="75" cy="68" r="16" fill="#FDE68A" stroke="#1E293B" stroke-width="2.5"/>
+                        <path d="M59,64 Q75,48 91,64" fill="#1E293B"/>
+                        <circle cx="70" cy="68" r="2" fill="#1E293B"/><circle cx="80" cy="68" r="2" fill="#1E293B"/>
+                        <path d="M71,74 Q75,79 79,74" fill="none" stroke="#1E293B" stroke-width="2"/>
+                        <rect x="61" y="84" width="28" height="26" rx="5" fill="#38BDF8" stroke="#1E293B" stroke-width="2.5"/>
+                        <path d="M61,88 L46,75" stroke="#1E293B" stroke-width="3" stroke-linecap="round"/>
+                        <!-- Anak Perempuan Ceria (Kanan) -->
+                        <circle cx="345" cy="68" r="16" fill="#FDE68A" stroke="#1E293B" stroke-width="2.5"/>
+                        <path d="M329,64 Q345,48 361,64" fill="#1E293B"/>
+                        <circle cx="326" cy="62" r="6" fill="#1E293B"/><circle cx="364" cy="62" r="6" fill="#1E293B"/>
+                        <circle cx="340" cy="68" r="2" fill="#1E293B"/><circle cx="350" cy="68" r="2" fill="#1E293B"/>
+                        <path d="M341,74 Q345,79 349,74" fill="none" stroke="#1E293B" stroke-width="2"/>
+                        <rect x="331" y="84" width="28" height="26" rx="5" fill="#A855F7" stroke="#1E293B" stroke-width="2.5"/>
+                        <path d="M359,88 L374,75" stroke="#1E293B" stroke-width="3" stroke-linecap="round"/>
+                        <!-- Rumput Bawah -->
+                        <rect x="15" y="110" width="390" height="10" rx="5" fill="#34D399"/>
+                    </svg>
+                </div>
+
+                <div class="text-center mb-6 relative">
+                    <span class="inline-block px-4 py-1 rounded-full bg-amber-100 text-amber-800 font-bold text-xs uppercase tracking-wider mb-2">
+                        SDN 2 Rancangkencono • Mata Pelajaran Seni Budaya
+                    </span>
+                    <h2 class="text-2xl sm:text-3xl font-bold text-indigo-700">Data Pribadi Peserta Ujian</h2>
+                    <p class="text-slate-500 text-sm mt-1">Isi data dirimu dengan benar sebelum mulai mengerjakan soal ya!</p>
+                </div>
+
+                <!-- Peringatan Jika Sudah Pernah Mengerjakan -->
+                <div id="already-taken-banner" class="hidden mb-6 bg-rose-50 border-2 border-rose-300 rounded-2xl p-4 text-center">
+                    <div class="text-rose-500 text-3xl mb-1"><i class="fa-solid fa-lock"></i></div>
+                    <h3 class="font-bold text-rose-700 text-lg">Ujian Sudah Pernah Dikerjakan!</h3>
+                    <p class="text-sm text-rose-600 mt-1">Setiap siswa hanya diperbolehkan mengerjakan PSAS ini <strong>1 kali saja</strong>. Kamu dapat melihat kembali hasil ujianmu di bawah.</p>
+                    <button onclick="viewSavedResult()" class="mt-3 px-5 py-2 bg-rose-600 hover:bg-rose-700 text-white font-bold rounded-xl text-sm shadow transition">
+                        <i class="fa-solid fa-eye mr-1"></i> Lihat Hasil Ujian Saya
+                    </button>
+                </div>
+
+                <form id="student-form" class="space-y-4 relative">
+                    <div>
+                        <label class="block text-sm font-bold text-slate-700 mb-1">
+                            <i class="fa-solid fa-user text-blue-500 mr-1"></i> Nama Siswa <span class="text-rose-500">*</span>
+                        </label>
+                        <input type="text" id="student-name" required placeholder="Contoh: Dina Safitri"
+                            class="w-full px-4 py-3 rounded-2xl border-2 border-slate-200 focus:border-blue-500 focus:ring-4 focus:ring-blue-100 outline-none font-semibold transition">
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-sm font-bold text-slate-700 mb-1">
+                                <i class="fa-solid fa-hashtag text-emerald-500 mr-1"></i> No Absen <span class="text-rose-500">*</span>
+                            </label>
+                            <input type="number" id="student-absen" required min="1" max="60" placeholder="Contoh: 08"
+                                class="w-full px-4 py-3 rounded-2xl border-2 border-slate-200 focus:border-emerald-500 focus:ring-4 focus:ring-emerald-100 outline-none font-semibold transition">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-bold text-slate-700 mb-1">
+                                <i class="fa-solid fa-chalkboard-user text-purple-500 mr-1"></i> Kelas <span class="text-rose-500">*</span>
+                            </label>
+                            <select id="student-class" required
+                                class="w-full px-4 py-3 rounded-2xl border-2 border-slate-200 focus:border-purple-500 focus:ring-4 focus:ring-purple-100 outline-none font-semibold bg-white transition">
+                                <option value="5 (Lima)">Kelas 5 (Lima)</option>
+                                <option value="5A">Kelas 5A</option>
+                                <option value="5B">Kelas 5B</option>
+                                <option value="5C">Kelas 5C</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-bold text-slate-700 mb-1">
+                            <i class="fa-solid fa-calendar-day text-amber-500 mr-1"></i> Tanggal Ujian (Realtime)
+                        </label>
+                        <input type="text" id="realtime-date" readonly
+                            class="w-full px-4 py-3 rounded-2xl border-2 border-amber-200 bg-amber-50 text-amber-900 font-bold outline-none cursor-not-allowed">
+                    </div>
+
+                    <!-- Info Aturan Ujian -->
+                    <div class="bg-sky-50 border-2 border-sky-200 rounded-2xl p-4 text-xs sm:text-sm text-sky-900 space-y-1.5">
+                        <p class="font-bold text-sky-700 flex items-center gap-1.5">
+                            <i class="fa-solid fa-circle-info"></i> Petunjuk Pengerjaan:
+                        </p>
+                        <ul class="list-disc list-inside space-y-1 text-slate-700">
+                            <li>Jumlah soal: <strong>25 Soal</strong> (No. 1–20 Pilihan Ganda, No. 21–25 Pilihan Ganda Kompleks).</li>
+                            <li>Waktu pengerjaan: <strong>90 Menit</strong>.</li>
+                            <li>Tombol <strong>Selesai</strong> hanya dapat diklik jika <strong>semua soal (1–25) telah dijawab</strong> dan <strong>sisa waktu &le; 30 menit</strong>.</li>
+                            <li>Hasil penilaian langsung menampilkan <strong>total poin benar</strong> (Maksimal 30 poin) tanpa konversi nilai.</li>
+                            <li>Setiap siswa hanya dapat mengerjakan <strong>1 kali</strong>.</li>
+                        </ul>
+                    </div>
+
+                    <button type="submit" id="start-btn"
+                        class="w-full py-4 rounded-2xl bg-gradient-to-r from-pink-500 via-purple-500 to-indigo-600 hover:from-pink-600 hover:to-indigo-700 text-white font-display text-xl font-bold shadow-lg shadow-purple-200 transition btn-bounce flex items-center justify-center gap-2">
+                        <span>Mulai Mengerjakan Soal</span>
+                        <i class="fa-solid fa-rocket"></i>
+                    </button>
+                </form>
+            </div>
+        </section>
+
+        <!-- 2. HALAMAN PENGERJAAN SOAL -->
+        <section id="exam-section" class="hidden">
+            <!-- Bar Identitas Singkat -->
+            <div class="bg-white rounded-2xl p-4 mb-5 shadow-sm border-2 border-indigo-100 flex flex-wrap items-center justify-between gap-3">
+                <div class="flex flex-wrap items-center gap-3 text-sm">
+                    <span class="px-3 py-1 rounded-xl bg-blue-100 text-blue-800 font-bold">
+                        <i class="fa-solid fa-user mr-1"></i> <span id="disp-name">-</span>
+                    </span>
+                    <span class="px-3 py-1 rounded-xl bg-purple-100 text-purple-800 font-bold">
+                        <i class="fa-solid fa-id-badge mr-1"></i> Absen: <span id="disp-absen">-</span>
+                    </span>
+                    <span class="px-3 py-1 rounded-xl bg-amber-100 text-amber-800 font-bold">
+                        <i class="fa-solid fa-school mr-1"></i> Kelas: <span id="disp-class">-</span>
+                    </span>
+                </div>
+                <div class="text-xs font-bold text-slate-500">
+                    <i class="fa-regular fa-calendar mr-1"></i> <span id="disp-date">-</span>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                <!-- Kolom Kiri: Area Soal (8 Kolom) -->
+                <div class="lg:col-span-8 space-y-5">
+                    <div class="bg-white rounded-3xl p-5 sm:p-7 card-shadow border-2 border-blue-100">
+                        <!-- Header Nomor & Jenis Soal -->
+                        <div class="flex flex-wrap items-center justify-between gap-2 pb-4 mb-4 border-b-2 border-dashed border-slate-200">
+                            <div class="flex items-center gap-2.5">
+                                <span id="q-number-badge" class="px-4 py-1.5 rounded-2xl bg-gradient-to-r from-pink-500 to-purple-600 text-white font-display font-bold text-lg shadow-sm">
+                                    Soal No. 1
+                                </span>
+                                <span id="q-type-badge" class="px-3 py-1 rounded-xl bg-sky-100 text-sky-700 font-bold text-xs">
+                                    Pilihan Ganda
+                                </span>
+                            </div>
+                            <span id="q-bab-badge" class="text-xs font-bold text-purple-600 bg-purple-50 px-3 py-1 rounded-xl border border-purple-200">
+                                Seni Rupa
+                            </span>
+                        </div>
+
+                        <!-- Kontainer Narasi / Stimulus / Tabel Soal (Jika Ada) -->
+                        <div id="stimulus-box" class="hidden mb-5 bg-amber-50/70 border-2 border-amber-200 rounded-2xl p-4 sm:p-5">
+                            <div id="stimulus-text" class="text-slate-700 text-sm sm:text-base leading-relaxed space-y-2"></div>
+                        </div>
+
+                        <!-- Teks Pertanyaan Utama -->
+                        <div id="question-text" class="text-base sm:text-lg font-bold text-slate-800 mb-5 leading-relaxed">
+                            Memuat soal...
+                        </div>
+
+                        <!-- Instruksi Khusus PG Kompleks -->
+                        <div id="pgk-hint" class="hidden mb-4 px-4 py-2.5 rounded-xl bg-fuchsia-50 border border-fuchsia-200 text-fuchsia-800 text-xs sm:text-sm font-bold flex items-center gap-2">
+                            <i class="fa-solid fa-check-double text-fuchsia-600"></i>
+                            <span>Pilihan Ganda Kompleks: Pilih <strong>SEMUA pernyataan yang benar</strong> (jawaban benar lebih dari satu)! (Terpilih: <span id="pgk-count">0</span> pernyataan)</span>
+                        </div>
+
+                        <!-- Pilihan Jawaban -->
+                        <div id="options-container" class="space-y-3">
+                            <!-- Diisi dinamis oleh JS -->
+                        </div>
+
+                        <!-- Tombol Navigasi Bawah Soal -->
+                        <div class="mt-7 pt-5 border-t-2 border-slate-100 flex flex-wrap items-center justify-between gap-3">
+                            <button id="prev-btn" onclick="prevQuestion()"
+                                class="px-5 py-3 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm sm:text-base transition btn-bounce flex items-center gap-2 disabled:opacity-40 disabled:cursor-not-allowed">
+                                <i class="fa-solid fa-arrow-left"></i> Sebelumnya
+                            </button>
+
+                            <!-- Tombol Ragu-Ragu -->
+                            <button id="doubt-btn" onclick="toggleDoubt()"
+                                class="px-5 py-3 rounded-2xl bg-amber-100 hover:bg-amber-200 text-amber-800 border-2 border-amber-300 font-bold text-sm sm:text-base transition btn-bounce flex items-center gap-2">
+                                <i class="fa-solid fa-flag text-amber-500"></i> <span id="doubt-btn-text">Ragu-ragu</span>
+                            </button>
+
+                            <button id="next-btn" onclick="nextQuestion()"
+                                class="px-5 py-3 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm sm:text-base shadow-md transition btn-bounce flex items-center gap-2">
+                                Selanjutnya <i class="fa-solid fa-arrow-right"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Kolom Kanan: Navigasi Nomor & Tombol Selesai (4 Kolom) -->
+                <div class="lg:col-span-4 space-y-5">
+                    <div class="bg-white rounded-3xl p-5 card-shadow border-2 border-purple-100">
+                        <h3 class="font-display font-bold text-lg text-slate-800 mb-3 flex items-center gap-2">
+                            <i class="fa-solid fa-grip text-purple-600"></i> Daftar Nomor Soal
+                        </h3>
+
+                        <!-- Statistik Ringkas -->
+                        <div class="grid grid-cols-3 gap-2 mb-4 text-center text-xs font-bold">
+                            <div class="bg-emerald-50 border border-emerald-200 text-emerald-700 p-2 rounded-xl">
+                                <span id="stat-answered" class="block text-lg font-extrabold">0</span>
+                                Sudah
+                            </div>
+                            <div class="bg-amber-50 border border-amber-200 text-amber-700 p-2 rounded-xl">
+                                <span id="stat-doubt" class="block text-lg font-extrabold">0</span>
+                                Ragu
+                            </div>
+                            <div class="bg-slate-100 border border-slate-200 text-slate-600 p-2 rounded-xl">
+                                <span id="stat-unanswered" class="block text-lg font-extrabold">25</span>
+                                Belum
+                            </div>
+                        </div>
+
+                        <!-- Grid Nomor 1 - 25 -->
+                        <div id="question-grid" class="grid grid-cols-5 gap-2 mb-4">
+                            <!-- Diisi dinamis oleh JS -->
+                        </div>
+
+                        <!-- Keterangan Warna -->
+                        <div class="flex flex-wrap items-center justify-between text-[11px] font-bold text-slate-500 bg-slate-50 p-2.5 rounded-xl mb-5 gap-2">
+                            <span class="flex items-center gap-1"><span class="w-3 h-3 rounded-full bg-emerald-500 inline-block"></span> Sudah</span>
+                            <span class="flex items-center gap-1"><span class="w-3 h-3 rounded-full bg-amber-400 inline-block"></span> Ragu-ragu</span>
+                            <span class="flex items-center gap-1"><span class="w-3 h-3 rounded-full bg-slate-200 inline-block"></span> Belum</span>
+                        </div>
+
+                        <!-- Status & Tombol Selesai -->
+                        <div class="space-y-2">
+                            <div id="finish-lock-info" class="p-3 rounded-2xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-bold leading-relaxed">
+                                <i class="fa-solid fa-lock mr-1"></i> <span id="finish-lock-reason">Tombol Selesai terkunci.</span>
+                            </div>
+
+                            <button id="finish-btn" onclick="attemptFinishExam()" disabled
+                                class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-rose-500 to-pink-600 text-white font-display font-bold text-lg shadow-lg transition flex items-center justify-center gap-2 disabled:opacity-40 disabled:cursor-not-allowed disabled:grayscale">
+                                <i class="fa-solid fa-paper-plane"></i> Selesai & Kumpulkan
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. HALAMAN HASIL UJIAN (ALA GOOGLE FORM LENGKAP - HANYA POIN BENAR) -->
+        <section id="result-section" class="hidden space-y-6">
+            <!-- Kartu Poin Utama -->
+            <div class="bg-white rounded-3xl overflow-hidden card-shadow border-t-8 border-purple-600">
+                <div class="p-6 sm:p-8 bg-gradient-to-r from-pink-50 via-purple-50 to-indigo-50 border-b border-slate-200">
+                    <div class="flex flex-col md:flex-row md:items-center justify-between gap-6">
+                        <div>
+                            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold mb-2">
+                                <i class="fa-solid fa-circle-check"></i> Jawaban Berhasil Direkam
+                            </span>
+                            <h2 class="text-2xl sm:text-3xl font-bold text-slate-800">Hasil Penilaian Sumantif Akhir Semester</h2>
+                            <p class="text-slate-600 text-sm mt-1">Mata Pelajaran: Seni Budaya • Kelas V (Lima) • SDN 2 Rancangkencono</p>
+                        </div>
+
+                        <!-- Kotak Poin Besar (Hanya Poin Benar tanpa konversi nilai 100) -->
+                        <div class="bg-white rounded-3xl p-5 border-4 border-amber-300 shadow-md text-center min-w-[200px]">
+                            <span class="text-xs font-extrabold uppercase tracking-wider text-slate-400 block">Total Poin Benar</span>
+                            <div class="my-1 flex items-baseline justify-center gap-1">
+                                <span id="res-total-points" class="text-5xl font-display font-extrabold text-purple-600">0</span>
+                                <span id="res-max-points" class="text-lg font-display font-bold text-slate-400">/ 30</span>
+                            </div>
+                            <span class="text-xs font-bold text-emerald-700 bg-emerald-100 px-3 py-1 rounded-full inline-block">Poin Diperoleh</span>
+                        </div>
+                    </div>
+
+                    <!-- Ringkasan Identitas Siswa -->
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-6 pt-5 border-t border-slate-200/80 text-sm">
+                        <div class="bg-white p-3 rounded-2xl border border-slate-200">
+                            <span class="text-xs text-slate-400 font-bold block">Nama Siswa</span>
+                            <span id="res-name" class="font-extrabold text-slate-800">-</span>
+                        </div>
+                        <div class="bg-white p-3 rounded-2xl border border-slate-200">
+                            <span class="text-xs text-slate-400 font-bold block">Nomor Absen</span>
+                            <span id="res-absen" class="font-extrabold text-slate-800">-</span>
+                        </div>
+                        <div class="bg-white p-3 rounded-2xl border border-slate-200">
+                            <span class="text-xs text-slate-400 font-bold block">Kelas</span>
+                            <span id="res-class" class="font-extrabold text-slate-800">-</span>
+                        </div>
+                        <div class="bg-white p-3 rounded-2xl border border-slate-200">
+                            <span class="text-xs text-slate-400 font-bold block">Waktu Selesai</span>
+                            <span id="res-date" class="font-extrabold text-slate-800 text-xs">-</span>
+                        </div>
+                    </div>
+
+                    <!-- Tombol Aksi Unduh PDF -->
+                    <div class="mt-6 flex flex-wrap items-center justify-between gap-4">
+                        <button onclick="downloadPDF()"
+                            class="px-6 py-3.5 rounded-2xl bg-gradient-to-r from-rose-500 to-red-600 hover:from-rose-600 hover:to-red-700 text-white font-bold shadow-md transition btn-bounce flex items-center gap-2">
+                            <i class="fa-solid fa-file-pdf text-lg"></i> Unduh Hasil Ujian (PDF)
+                        </button>
+
+                        <!-- Ilustrasi Piala Prestasi -->
+                        <div class="flex items-center gap-3 bg-amber-100/80 border-2 border-amber-300 px-4 py-2 rounded-2xl">
+                            <svg viewBox="0 0 64 64" class="w-10 h-10" xmlns="http://www.w3.org/2000/svg">
+                                <path d="M18,12 H46 V26 C46,35 39,42 32,42 C25,42 18,35 18,26 Z" fill="#FBBF24" stroke="#92400E" stroke-width="3"/>
+                                <path d="M18,16 H10 C10,25 14,30 18,30" fill="none" stroke="#F59E0B" stroke-width="3"/>
+                                <path d="M46,16 H54 C54,25 50,30 46,30" fill="none" stroke="#F59E0B" stroke-width="3"/>
+                                <rect x="28" y="42" width="8" height="10" fill="#F59E0B"/>
+                                <rect x="20" y="52" width="24" height="6" rx="2" fill="#78350F"/>
+                                <polygon points="32,18 34,24 40,24 35,28 37,34 32,30 27,34 29,28 24,24 30,24" fill="#FEF08A"/>
+                            </svg>
+                            <div class="text-xs font-bold text-amber-900">
+                                <span class="block text-sm">Hebat! Ujian Selesai</span>
+                                <span>SDN 2 Rancangkencono</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Rincian Jawaban Lengkap Seperti Google Form -->
+                <div class="p-6 sm:p-8">
+                    <h3 class="font-display font-bold text-xl text-slate-800 mb-4 flex items-center gap-2">
+                        <i class="fa-solid fa-list-check text-purple-600"></i> Rincian Jawaban, Kunci & Pembahasan Singkat (Soal 1–25)
+                    </h3>
+                    <div id="google-form-review-list" class="space-y-4">
+                        <!-- Diisi dinamis oleh JS -->
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- SCRIPT UTAMA APLIKASI -->
+    <script>
+        // =========================================================================
+        // 1. DATABASE SOAL SENI BUDAYA KELAS V (NOMOR 1 - 25 SESUAI DOKUMEN & KUNCI)
+        // =========================================================================
+        const EXAM_QUESTIONS = [
+            // --- A. PILIHAN GANDA (NOMOR 1 - 20, SKOR PER SOAL = 1) ---
+            {
+                no: 1,
+                type: 'PG',
+                bab: 'Unsur Seni Rupa',
+                stimulus: '',
+                question: 'Dina meraba batang pohon yang permukaannya kasar dan daun yang permukaannya halus. Unsur seni rupa yang dirasakan Dina melalui perabaan tersebut adalah ...',
+                options: [
+                    { key: 'A', text: 'Garis' },
+                    { key: 'B', text: 'Tekstur' },
+                    { key: 'C', text: 'Bidang' },
+                    { key: 'D', text: 'Ruang' }
+                ],
+                answer: ['B'],
+                explanation: 'Tekstur adalah sifat permukaan suatu benda yang dapat dirasakan melalui indra peraba (kasar atau halus).'
+            },
+            {
+                no: 2,
+                type: 'PG',
+                bab: 'Prinsip Seni Rupa',
+                stimulus: '',
+                question: 'Rani menggambar pagar kayu. Tiang pagar ia gambar dengan bentuk dan ukuran yang sama, dengan jarak yang sama, dan diulang dari kiri ke kanan. Prinsip seni rupa yang Rani terapkan adalah ...',
+                options: [
+                    { key: 'A', text: 'Keseimbangan' },
+                    { key: 'B', text: 'Proporsi' },
+                    { key: 'C', text: 'Ritme' },
+                    { key: 'D', text: 'Kesatuan' }
+                ],
+                answer: ['C'],
+                explanation: 'Ritme (irama) dalam seni rupa adalah pengulangan satu atau beberapa unsur secara teratur dan terus-menerus.'
+            },
+            {
+                no: 3,
+                type: 'PG',
+                bab: 'Prinsip Ritme',
+                stimulus: '',
+                question: 'Ali menggambar deretan bunga dengan ukuran sama dan jarak sama. Budi menggambar deretan bunga dengan jarak sama, tetapi ukurannya makin besar dari kiri ke kanan. Pernyataan yang tepat tentang kedua gambar tersebut adalah ...',
+                options: [
+                    { key: 'A', text: 'Hanya gambar Ali yang menerapkan ritme karena ukuran bunganya sama.' },
+                    { key: 'B', text: 'Hanya gambar Budi yang menerapkan ritme karena ukuran bunganya berubah.' },
+                    { key: 'C', text: 'Kedua gambar tidak menerapkan ritme karena objeknya bunga.' },
+                    { key: 'D', text: 'Kedua gambar menerapkan ritme: gambar Ali berulang sama (repetisi) dan gambar Budi berubah bertahap (progresif).' }
+                ],
+                answer: ['D'],
+                explanation: 'Ritme dapat berupa pengulangan bentuk/ukuran yang sama (repetisi) maupun perubahan ukuran secara bertahap (progresif).'
+            },
+            {
+                no: 4,
+                type: 'PG',
+                bab: 'Kerajinan Makrame',
+                stimulus: '',
+                question: 'Ibu membuat hiasan dinding dari tali katun yang diikat dan disimpul sehingga membentuk pola. Kerajinan tersebut dinamakan ...',
+                options: [
+                    { key: 'A', text: 'Makrame' },
+                    { key: 'B', text: 'Anyaman' },
+                    { key: 'C', text: 'Batik' },
+                    { key: 'D', text: 'Kolase' }
+                ],
+                answer: ['A'],
+                explanation: 'Makrame adalah seni kerajinan merangkai tali dengan teknik menyimpul sehingga membentuk berbagai pola hiasan.'
+            },
+            {
+                no: 5,
+                type: 'PG',
+                bab: 'Simpul Makrame',
+                stimulus: '',
+                question: 'Dewi membuat gelang dari tali. Dua tali pengikat ia lingkarkan bergantian: sekali dari kiri ke kanan, lalu sekali dari kanan ke kiri, sehingga membentuk simpul yang rata dan pipih. Simpul yang Dewi gunakan adalah ...',
+                options: [
+                    { key: 'A', text: 'Simpul kepala' },
+                    { key: 'B', text: 'Simpul pipih' },
+                    { key: 'C', text: 'Simpul tunggal' },
+                    { key: 'D', text: 'Simpul pita' }
+                ],
+                answer: ['B'],
+                explanation: 'Simpul pipih dibuat dengan mengikatkan tali secara bergantian dari kiri ke kanan dan kanan ke kiri hingga menghasilkan jalinan yang rata dan pipih.'
+            },
+            {
+                no: 6,
+                type: 'PG',
+                bab: 'Evaluasi Karya Makrame',
+                stimulus: '',
+                question: 'Dina membuat hiasan dinding makrame. Hasilnya: simpul tidak rapat dan tidak sama kencang, panjang talinya tidak sama, dan ujung talinya belum dirapikan. Langkah perbaikan yang paling tepat adalah ...',
+                options: [
+                    { key: 'A', text: 'Menambahkan banyak manik-manik agar simpul yang longgar tidak terlihat.' },
+                    { key: 'B', text: 'Mengganti tali dengan yang lebih panjang tanpa memperbaiki simpul.' },
+                    { key: 'C', text: 'Mengencangkan simpul dengan kekuatan yang sama, menyamakan panjang tali, lalu merapikan ujung tali.' },
+                    { key: 'D', text: 'Mengecat seluruh hiasan agar tampak seperti baru.' }
+                ],
+                answer: ['C'],
+                explanation: 'Karya makrame yang rapi memerlukan kekencangan simpul yang merata serta ujung tali yang dipotong sama panjang.'
+            },
+            {
+                no: 7,
+                type: 'PG',
+                bab: 'Seni Anyaman',
+                stimulus: '',
+                question: 'Bu Tini akan membuat tikar anyaman dari bahan alam. Bahan yang paling tepat digunakan adalah ...',
+                options: [
+                    { key: 'A', text: 'Batu kerikil' },
+                    { key: 'B', text: 'Kawat besi' },
+                    { key: 'C', text: 'Kaca bekas' },
+                    { key: 'D', text: 'Daun pandan' }
+                ],
+                answer: ['D'],
+                explanation: 'Daun pandan merupakan bahan alam yang lentur, kuat, dan umum digunakan untuk membuat tikar anyaman.'
+            },
+            {
+                no: 8,
+                type: 'PG',
+                bab: 'Langkah Membuat Anyaman',
+                stimulus: 'Perhatikan langkah-langkah membuat tempat pensil dari anyaman berikut!<br>(1) Menganyam bilah pakan secara bergantian di atas dan di bawah lungsin.<br>(2) Menyiapkan bahan dan alat.<br>(3) Memotong bilah dengan ukuran yang sama.<br>(4) Merapikan tepi anyaman.',
+                question: 'Urutan langkah yang benar adalah ...',
+                options: [
+                    { key: 'A', text: '(2) – (3) – (1) – (4)' },
+                    { key: 'B', text: '(1) – (2) – (3) – (4)' },
+                    { key: 'C', text: '(3) – (2) – (1) – (4)' },
+                    { key: 'D', text: '(2) – (1) – (3) – (4)' }
+                ],
+                answer: ['A'],
+                explanation: 'Urutan kerja yang benar dimulai dari menyiapkan alat/bahan (2), memotong bilah (3), menganyam (1), dan merapikan tepi (4).'
+            },
+            {
+                no: 9,
+                type: 'PG',
+                bab: 'Rancangan Karya Anyaman',
+                stimulus: '',
+                question: 'Sekolah akan membuat souvenir anyaman untuk tamu pameran seni. Empat siswa mengajukan rancangan. Rancangan yang paling baik karena rapi, bermanfaat, dan aman digunakan adalah ...',
+                options: [
+                    { key: 'A', text: 'Keranjang besar dari bilah bambu kasar yang ujungnya mudah menusuk tangan.' },
+                    { key: 'B', text: 'Tempat pensil kecil dari anyaman pandan berpola tunggal yang rapat, tepinya dirapikan, dan dihias pewarna alami.' },
+                    { key: 'C', text: 'Tatakan dari anyaman longgar dengan jarak antarbilah yang tidak sama.' },
+                    { key: 'D', text: 'Dompet anyaman tanpa penyelesaian tepi agar cepat selesai.' }
+                ],
+                answer: ['B'],
+                explanation: 'Tempat pensil dari anyaman pandan yang rapat, tepinya rapi, dan memakai pewarna alami memenuhi unsur fungsi, estetika, serta keamanan.'
+            },
+            {
+                no: 10,
+                type: 'PG',
+                bab: 'Jenis Suara Manusia',
+                stimulus: '',
+                question: 'Dalam paduan suara dewasa, Bu Ina menyanyi dengan suara wanita yang paling tinggi, sedangkan Pak Joko menyanyi dengan suara pria yang paling rendah. Jenis suara Bu Ina dan Pak Joko berturut-turut adalah ...',
+                options: [
+                    { key: 'A', text: 'Alto dan tenor' },
+                    { key: 'B', text: 'Sopran dan tenor' },
+                    { key: 'C', text: 'Sopran dan bas' },
+                    { key: 'D', text: 'Alto dan bas' }
+                ],
+                answer: ['C'],
+                explanation: 'Sopran adalah jenis suara wanita tertinggi, sedangkan bas adalah jenis suara pria terendah.'
+            },
+            {
+                no: 11,
+                type: 'PG',
+                bab: 'Pembagian Suara Paduan Suara',
+                stimulus: '',
+                question: 'Dalam paduan suara empat suara, Rudi memiliki suara pria bernada tinggi dan Sinta memiliki suara wanita bernada rendah. Bagian suara yang paling tepat untuk Rudi dan Sinta berturut-turut adalah ...',
+                options: [
+                    { key: 'A', text: 'Bas dan sopran' },
+                    { key: 'B', text: 'Tenor dan sopran' },
+                    { key: 'C', text: 'Bas dan alto' },
+                    { key: 'D', text: 'Tenor dan alto' }
+                ],
+                answer: ['D'],
+                explanation: 'Tenor adalah jenis suara pria bernada tinggi, sedangkan alto adalah jenis suara wanita bernada rendah.'
+            },
+            {
+                no: 12,
+                type: 'PG',
+                bab: 'Pengelompokan Alat Musik',
+                stimulus: '',
+                question: 'Pak Guru mengelompokkan alat musik berdasarkan cara memainkannya. Kelompok alat musik yang semuanya dimainkan dengan cara dipukul adalah ...',
+                options: [
+                    { key: 'A', text: 'Kendang, gong, dan kenong' },
+                    { key: 'B', text: 'Gitar, ukulele, dan kecapi' },
+                    { key: 'C', text: 'Seruling, pianika, dan terompet' },
+                    { key: 'D', text: 'Biola, rebab, dan selo' }
+                ],
+                answer: ['A'],
+                explanation: 'Kendang, gong, dan kenong semuanya dimainkan dengan cara dipukul (perkusi).'
+            },
+            {
+                no: 13,
+                type: 'PG',
+                bab: 'Ciri dan Sumber Bunyi Alat Musik',
+                stimulus: '',
+                question: 'Sebuah alat musik memiliki ciri: bunyi dihasilkan dari getaran senar, dimainkan dengan cara dipetik, dan badannya berongga terbuat dari kayu. Alat musik tersebut adalah ...',
+                options: [
+                    { key: 'A', text: 'Seruling' },
+                    { key: 'B', text: 'Gitar' },
+                    { key: 'C', text: 'Kendang' },
+                    { key: 'D', text: 'Pianika' }
+                ],
+                answer: ['B'],
+                explanation: 'Gitar merupakan alat musik kordofon berdawai yang dimainkan dengan cara dipetik dan berbadan kayu berongga.'
+            },
+            {
+                no: 14,
+                type: 'PG',
+                bab: 'Sumber Bunyi Alat Musik',
+                stimulus: '',
+                question: 'Seruling berbentuk tabung panjang berlubang-lubang, sedangkan kendang berbentuk tabung yang kedua ujungnya ditutup kulit. Penyebab utama perbedaan bunyi kedua alat musik tersebut adalah ...',
+                options: [
+                    { key: 'A', text: 'Seruling terbuat dari kayu dan kendang terbuat dari logam.' },
+                    { key: 'B', text: 'Seruling dimainkan orang dewasa, sedangkan kendang dimainkan anak-anak.' },
+                    { key: 'C', text: 'Seruling menghasilkan bunyi dari getaran udara dalam tabung saat ditiup, sedangkan kendang dari getaran selaput kulit saat dipukul.' },
+                    { key: 'D', text: 'Seruling lebih ringan sehingga bunyinya selalu lebih keras daripada kendang.' }
+                ],
+                answer: ['C'],
+                explanation: 'Seruling adalah alat musik tiup (aerofon) dan kendang adalah alat musik bermembran (membranofon).'
+            },
+            {
+                no: 15,
+                type: 'PG',
+                bab: 'Unsur-Unsur Musik',
+                stimulus: '',
+                question: 'Susunan nada do–re–mi–fa–sol–la–si–do\' yang tersusun berurutan dari nada rendah ke nada tinggi disebut ...',
+                options: [
+                    { key: 'A', text: 'Tempo' },
+                    { key: 'B', text: 'Birama' },
+                    { key: 'C', text: 'Dinamika' },
+                    { key: 'D', text: 'Tangga nada' }
+                ],
+                answer: ['D'],
+                explanation: 'Tangga nada adalah susunan berjenjang dari nada-nada pokok suatu sistem nada.'
+            },
+            {
+                no: 16,
+                type: 'PG',
+                bab: 'Nilai Ketukan Notasi',
+                stimulus: '',
+                question: 'Satu birama pada lagu berbirama 4/4 berjumlah 4 ketuk. Dalam satu birama telah tertulis sebuah not setengah (2 ketuk) dan sebuah not seperempat (1 ketuk). Not yang dibutuhkan untuk melengkapi birama tersebut adalah ...',
+                options: [
+                    { key: 'A', text: 'Satu not seperempat (1 ketuk)' },
+                    { key: 'B', text: 'Satu not setengah (2 ketuk)' },
+                    { key: 'C', text: 'Satu not penuh (4 ketuk)' },
+                    { key: 'D', text: 'Dua not setengah (4 ketuk)' }
+                ],
+                answer: ['A'],
+                explanation: 'Total 4 ketuk dikurangi (2 ketuk + 1 ketuk) = sisa 1 ketuk, yaitu satu not seperempat.'
+            },
+            {
+                no: 17,
+                type: 'PG',
+                bab: 'Pola Melodi Notasi Angka',
+                stimulus: 'Perhatikan potongan notasi angka berikut!<br><div class="font-mono font-bold text-lg bg-white px-4 py-2 rounded-xl border border-amber-300 inline-block mt-1">1 3 5 | 1 3 5 | 2 4 6 | 2 4 6 |</div>',
+                question: 'Pernyataan yang tepat tentang pola nada tersebut adalah ...',
+                options: [
+                    { key: 'A', text: 'Nada pada birama ketiga dan keempat lebih rendah daripada nada pada birama pertama dan kedua.' },
+                    { key: 'B', text: 'Pola tiga nada (1-3-5) diulang, lalu pola yang sama diulang dengan mulai dari nada yang satu tingkat lebih tinggi (2-4-6).' },
+                    { key: 'C', text: 'Nada-nada tersusun acak sehingga tidak membentuk pola.' },
+                    { key: 'D', text: 'Semua nada pada birama ketiga dan keempat sama dengan nada pada birama pertama dan kedua.' }
+                ],
+                answer: ['B'],
+                explanation: 'Pola melodi (1-3-5) diulang dua birama, kemudian dinaikkan satu tingkat menjadi (2-4-6) secara berulang.'
+            },
+            {
+                no: 18,
+                type: 'PG',
+                bab: 'Teknik Pernapasan Bernyanyi',
+                stimulus: '',
+                question: 'Saat latihan menyanyi, Tia sering kehabisan napas sebelum satu kalimat lagu selesai sehingga nyanyiannya terputus-putus. Saran yang paling tepat dari pelatih adalah ...',
+                options: [
+                    { key: 'A', text: 'Menyanyi dengan suara sangat keras sejak awal lagu.' },
+                    { key: 'B', text: 'Menyanyikan lagu lebih cepat agar selesai sebelum napas habis.' },
+                    { key: 'C', text: 'Berlatih pernapasan perut dan mengambil napas pada tanda jeda kalimat lagu.' },
+                    { key: 'D', text: 'Menahan napas selama mungkin tanpa mengambil napas.' }
+                ],
+                answer: ['C'],
+                explanation: 'Pernapasan perut/diafragma serta pengambilan napas di jeda frase lagu membuat napas panjang dan lagu tidak terputus.'
+            },
+            {
+                no: 19,
+                type: 'PG',
+                bab: 'Tanda Dinamika Lagu',
+                stimulus: '',
+                question: 'Pada partitur sebuah lagu, bait pertama bertanda p (piano) dan bait kedua bertanda f (forte). Cara menyanyikan kedua bait tersebut yang benar adalah ...',
+                options: [
+                    { key: 'A', text: 'Bait pertama dinyanyikan keras dan bait kedua dinyanyikan lembut.' },
+                    { key: 'B', text: 'Kedua bait dinyanyikan dengan kekerasan suara yang sama.' },
+                    { key: 'C', text: 'Bait pertama dinyanyikan lambat dan bait kedua dinyanyikan cepat.' },
+                    { key: 'D', text: 'Bait pertama dinyanyikan lembut dan bait kedua dinyanyikan keras.' }
+                ],
+                answer: ['D'],
+                explanation: 'Tanda dinamika p (piano) berarti lembut, sedangkan f (forte) berarti keras.'
+            },
+            {
+                no: 20,
+                type: 'PG',
+                bab: 'Unsur Pendukung Tari',
+                stimulus: '',
+                question: 'Dalam Tari Piring dari Sumatra Barat, penari membawa piring di kedua telapak tangan sambil menari. Piring tersebut termasuk unsur pendukung tari yang disebut ...',
+                options: [
+                    { key: 'A', text: 'Properti' },
+                    { key: 'B', text: 'Tata rias' },
+                    { key: 'C', text: 'Iringan musik' },
+                    { key: 'D', text: 'Pola lantai' }
+                ],
+                answer: ['A'],
+                explanation: 'Properti tari adalah alat atau perlengkapan yang dibawa dan dimainkan oleh penari saat menari.'
+            },
+
+            // --- B. PILIHAN GANDA KOMPLEKS (NOMOR 21 - 25, SKOR MAKSIMAL PER SOAL = 2) ---
+            {
+                no: 21,
+                type: 'PGK',
+                bab: 'Desain Kelompok & Pola Lantai Tari',
+                stimulus: 'Kelompok tari kelas V mementaskan tari tradisi dengan delapan penari. Pada bagian awal, semua penari bergerak bersamaan dengan gerakan yang sama sambil membentuk lingkaran. Pada bagian tengah, kelompok A bergerak lebih dulu, lalu dilanjutkan kelompok B. Pada bagian akhir, penari membentuk dua barisan lurus yang saling berhadapan.',
+                question: 'Berdasarkan cerita tersebut, pilihlah semua pernyataan yang benar!',
+                options: [
+                    { key: 'A', text: 'Bagian awal menggunakan desain kelompok bergantian.' },
+                    { key: 'B', text: 'Bagian awal menggunakan desain kelompok serempak.' },
+                    { key: 'C', text: 'Bagian tengah menggunakan desain kelompok bergantian.' },
+                    { key: 'D', text: 'Bagian akhir menggunakan pola lantai zigzag.' },
+                    { key: 'E', text: 'Bagian akhir menggunakan pola lantai garis lurus.' }
+                ],
+                answer: ['B', 'C', 'E'],
+                explanation: 'A salah: bagian awal serempak, bukan bergantian. B benar: semua penari bergerak bersamaan. C benar: kelompok A dan B bergerak bergantian. D salah: dua barisan lurus berhadapan bukan zigzag. E benar: dua barisan lurus = pola lantai garis lurus.'
+            },
+            {
+                no: 22,
+                type: 'PGK',
+                bab: 'Seni Teater - Olah Tubuh & Konsentrasi',
+                stimulus: 'Kelas V bermain "permainan cermin". Dua siswa berdiri berhadapan. Satu siswa menggerakkan tangan, kepala, dan wajah dengan perlahan, sedangkan siswa lain menirukannya seperti bayangan di cermin tanpa berbicara. Setelah itu, mereka bertukar peran.<br><br>Pada putaran pertama, Ega dan Fani sering tertawa, tidak saling menatap, dan geraknya tidak sama. Pada putaran kedua, mereka saling menatap dan menyesuaikan kecepatan gerak sehingga sulit dibedakan siapa yang memimpin.',
+                question: 'Berdasarkan cerita tersebut, pilihlah semua pernyataan yang benar!',
+                options: [
+                    { key: 'A', text: 'Permainan ini melatih konsentrasi dan kepekaan terhadap gerak pasangan.' },
+                    { key: 'B', text: 'Agar gerakannya sama, pemimpin harus bergerak secepat mungkin.' },
+                    { key: 'C', text: 'Permainan ini hanya cocok untuk siswa yang pandai berbicara.' },
+                    { key: 'D', text: 'Putaran kedua lebih berhasil karena pasangan fokus dan menyesuaikan kecepatan gerak.' },
+                    { key: 'E', text: 'Tertawa dan tidak saling menatap membuat gerakan menjadi lebih serasi.' }
+                ],
+                answer: ['A', 'D'],
+                explanation: 'A benar: pemain harus fokus dan peka pada gerak pasangan. B salah: gerak cepat menyulitkan peniru. C salah: permainan dilakukan tanpa berbicara. D benar: fokus dan penyesuaian kecepatan membuat gerak serasi. E salah: tertawa dan tidak menatap menyebabkan gerak tidak sama.'
+            },
+            {
+                no: 23,
+                type: 'PGK',
+                bab: 'Seni Teater - Ekspresi & Intonasi Peran',
+                stimulus: 'Kelompok Gita bermain peran "Meminta Maaf" dengan dialog berikut.<br><div class="bg-white p-3 rounded-xl border border-amber-300 my-1.5 text-sm"><strong>Lala:</strong> "Maaf ya, Dodi, aku tidak sengaja merusak mainanmu."<br><strong>Dodi:</strong> "Iya, tidak apa-apa. Lain kali lebih hati-hati ya."</div>Saat tampil, pemeran Lala mengucapkan dialognya dengan nada tinggi dan riang sambil tersenyum lebar. Pemeran Dodi mengucapkan dialognya dengan datar tanpa ekspresi sambil menatap ke samping. Penonton merasa penampilan mereka kurang meyakinkan.',
+                question: 'Pilihlah semua saran perbaikan yang tepat untuk penampilan tersebut!',
+                options: [
+                    { key: 'A', text: 'Lala tetap tersenyum lebar agar suasana tetap ceria.' },
+                    { key: 'B', text: 'Lala menyesuaikan intonasi dan ekspresi wajah dengan perasaan menyesal.' },
+                    { key: 'C', text: 'Dodi menyesuaikan nada suara dan ekspresi dengan sikap memaafkan secara ramah.' },
+                    { key: 'D', text: 'Kedua pemain memahami isi dialog dan watak tokohnya sebelum tampil.' },
+                    { key: 'E', text: 'Dodi berbicara semakin datar agar tidak terlihat berlebihan.' }
+                ],
+                answer: ['B', 'C', 'D'],
+                explanation: 'A salah: dialog meminta maaf menuntut ekspresi menyesal. B benar. C benar: dialog Dodi berisi pemberian maaf yang ramah. D benar: pemahaman dialog dan watak menentukan penghayatan. E salah: suara datar membuat peran tidak meyakinkan.'
+            },
+            {
+                no: 24,
+                type: 'PGK',
+                bab: 'Apresiasi & Evaluasi Karya Seni Rupa',
+                stimulus: 'Dalam pameran karya kelas V, terdapat empat karya siswa seperti pada tabel berikut:<div class="overflow-x-auto mt-2"><table class="w-full text-xs sm:text-sm border-collapse bg-white rounded-xl overflow-hidden border border-slate-300"><thead><tr class="bg-purple-600 text-white"><th class="border border-slate-300 px-2.5 py-2 text-center">Karya</th><th class="border border-slate-300 px-2.5 py-2 text-left">Jenis Karya</th><th class="border border-slate-300 px-2.5 py-2 text-left">Teknik dan Bahan</th><th class="border border-slate-300 px-2.5 py-2 text-left">Kondisi Hasil</th></tr></thead><tbody><tr><td class="border border-slate-300 px-2.5 py-1.5 text-center font-bold">1</td><td class="border border-slate-300 px-2.5 py-1.5">Hiasan dinding</td><td class="border border-slate-300 px-2.5 py-1.5">Makrame, simpul pipih, tali katun</td><td class="border border-slate-300 px-2.5 py-1.5">Simpul rapat, rapi, ujung tali digunting rata</td></tr><tr class="bg-slate-50"><td class="border border-slate-300 px-2.5 py-1.5 text-center font-bold">2</td><td class="border border-slate-300 px-2.5 py-1.5">Tempat tisu</td><td class="border border-slate-300 px-2.5 py-1.5">Anyaman tunggal, bilah pandan</td><td class="border border-slate-300 px-2.5 py-1.5">Anyaman rapat, tepi dirapikan</td></tr><tr><td class="border border-slate-300 px-2.5 py-1.5 text-center font-bold">3</td><td class="border border-slate-300 px-2.5 py-1.5">Gantungan kunci</td><td class="border border-slate-300 px-2.5 py-1.5">Makrame, simpul kepala, tali katun</td><td class="border border-slate-300 px-2.5 py-1.5">Simpul longgar, ujung tali tidak rata</td></tr><tr class="bg-slate-50"><td class="border border-slate-300 px-2.5 py-1.5 text-center font-bold">4</td><td class="border border-slate-300 px-2.5 py-1.5">Tatakan gelas</td><td class="border border-slate-300 px-2.5 py-1.5">Anyaman, bilah mendong</td><td class="border border-slate-300 px-2.5 py-1.5">Pola tidak teratur, banyak bilah mencuat</td></tr></tbody></table></div>',
+                question: 'Berdasarkan tabel tersebut, pilihlah semua pernyataan yang benar!',
+                options: [
+                    { key: 'A', text: 'Karya 1 dan Karya 2 layak dijadikan contoh karena dikerjakan dengan rapi.' },
+                    { key: 'B', text: 'Karya 3 diperbaiki dengan mengencangkan simpul dan merapikan ujung tali.' },
+                    { key: 'C', text: 'Karya 4 sudah baik karena bilah yang mencuat menambah keindahan.' },
+                    { key: 'D', text: 'Karya 4 diperbaiki dengan menganyam ulang membentuk pola teratur dan menggunting bilah yang mencuat.' },
+                    { key: 'E', text: 'Karya 1 menggunakan teknik makrame, sedangkan Karya 2 menggunakan teknik anyaman.' }
+                ],
+                answer: ['A', 'B', 'D', 'E'],
+                explanation: 'A benar: Karya 1 dan 2 rapi. B benar: kekurangan Karya 3 ada pada simpul longgar dan ujung tali. C salah: bilah mencuat tanda anyaman kurang rapi. D benar: perbaikan sesuai kekurangan Karya 4. E benar: simpul pipih = makrame, anyaman tunggal = anyaman.'
+            },
+            {
+                no: 25,
+                type: 'PGK',
+                bab: 'Ansambel Musik & Peran Alat Musik',
+                stimulus: 'Kelas V membentuk kelompok musik untuk mengiringi lagu daerah dalam pentas seni. Aldi memainkan pianika, Bayu memainkan gitar, Cici memainkan kendang, dan Dinda menjadi penyanyi bersuara sopran. Pelatih meminta setiap pemain memahami peran alatnya agar penampilan padu.',
+                question: 'Berdasarkan cerita tersebut, pilihlah semua pernyataan yang benar!',
+                options: [
+                    { key: 'A', text: 'Pianika dapat memainkan melodi lagu karena dimainkan dengan ditiup sambil menekan tuts.' },
+                    { key: 'B', text: 'Gitar termasuk alat musik pukul.' },
+                    { key: 'C', text: 'Kendang berfungsi menjaga irama atau ketukan lagu.' },
+                    { key: 'D', text: 'Dinda yang bersuara sopran menyanyi dengan nada rendah seperti suara pria.' },
+                    { key: 'E', text: 'Gitar dapat mengiringi lagu dengan petikan atau akor karena dimainkan dengan cara dipetik.' }
+                ],
+                answer: ['A', 'C', 'E'],
+                explanation: 'A benar: pianika alat tiup bertuts yang memainkan melodi. B salah: gitar alat musik petik. C benar: kendang pengatur irama. D salah: sopran adalah suara wanita nada tinggi. E benar: gitar dipetik untuk iringan.'
+            }
+        ];
+
+        // =========================================================================
+        // 2. STATE APLIKASI & PENYIMPANAN (SATU KALI PENGERJAAN)
+        // =========================================================================
+        const STORAGE_KEY_COMPLETED = 'psas_seni_budaya_kls5_2026_completed_v1';
+        const TOTAL_DURATION_SECONDS = 90 * 60; // 90 menit = 5400 detik
+        const UNLOCK_FINISH_THRESHOLD = 30 * 60; // Tombol selesai hanya bisa diklik saat sisa waktu <= 30 menit (1800 detik)
+
+        let state = {
+            student: {
+                name: '',
+                absen: '',
+                className: '',
+                dateStr: ''
+            },
+            currentQuestionIndex: 0,
+            answers: {}, // { 1: ['B'], 21: ['B', 'C', 'E'] }
+            doubts: {},  // { 1: true }
+            remainingSeconds: TOTAL_DURATION_SECONDS,
+            timerInterval: null,
+            isSubmitted: false
+        };
+
+        // =========================================================================
+        // 3. INISIALISASI HALAMAN & JAM REALTIME
+        // =========================================================================
+        window.onload = function () {
+            updateRealtimeClock();
+            setInterval(updateRealtimeClock, 1000);
+
+            // Cek apakah siswa sudah pernah menyelesaikan ujian sebelumnya (1x pengerjaan)
+            const savedData = localStorage.getItem(STORAGE_KEY_COMPLETED);
+            if (savedData) {
+                document.getElementById('already-taken-banner').classList.remove('hidden');
+                const startBtn = document.getElementById('start-btn');
+                startBtn.disabled = true;
+                startBtn.classList.add('opacity-50', 'cursor-not-allowed', 'grayscale');
+                startBtn.innerHTML = '<i class="fa-solid fa-lock"></i> <span>Ujian Sudah Dikerjakan</span>';
+            }
+
+            // Event submit form identitas
+            document.getElementById('student-form').addEventListener('submit', function (e) {
+                e.preventDefault();
+                if (localStorage.getItem(STORAGE_KEY_COMPLETED)) {
+                    showModal('Akses Ditolak', 'Kamu sudah pernah mengerjakan ujian ini sebelumnya. Setiap siswa hanya diperbolehkan mengerjakan 1 kali saja.', 'error');
+                    return;
+                }
+
+                const name = document.getElementById('student-name').value.trim();
+                const absen = document.getElementById('student-absen').value.trim();
+                const className = document.getElementById('student-class').value;
+                const dateStr = document.getElementById('realtime-date').value;
+
+                if (!name || !absen) {
+                    showModal('Data Belum Lengkap', 'Silakan isi Nama Siswa dan No Absen terlebih dahulu ya!', 'warning');
+                    return;
+                }
+
+                state.student = { name, absen, className, dateStr };
+                startExam();
+            });
+        };
+
+        function updateRealtimeClock() {
+            const now = new Date();
+            const options = {
+                weekday: 'long',
+                year: 'numeric',
+                month: 'long',
+                day: 'numeric',
+                hour: '2-digit',
+                minute: '2-digit',
+                second: '2-digit'
+            };
+            const formatted = now.toLocaleDateString('id-ID', options) + ' WIB';
+            const dateInput = document.getElementById('realtime-date');
+            if (dateInput) dateInput.value = formatted;
+        }
+
+        // =========================================================================
+        // 4. LOGIKA MULAI UJIAN & TIMER 90 MENIT
+        // =========================================================================
+        function startExam() {
+            document.getElementById('disp-name').textContent = state.student.name;
+            document.getElementById('disp-absen').textContent = state.student.absen;
+            document.getElementById('disp-class').textContent = state.student.className;
+            document.getElementById('disp-date').textContent = state.student.dateStr;
+
+            document.getElementById('login-section').classList.add('hidden');
+            document.getElementById('exam-section').classList.remove('hidden');
+            document.getElementById('timer-container').classList.remove('hidden');
+            document.getElementById('timer-container').classList.add('flex');
+
+            renderQuestionGrid();
+            renderQuestion(0);
+            updateFinishButtonState();
+
+            updateTimerDisplay();
+            state.timerInterval = setInterval(() => {
+                state.remainingSeconds--;
+                updateTimerDisplay();
+                updateFinishButtonState();
+
+                if (state.remainingSeconds <= 0) {
+                    clearInterval(state.timerInterval);
+                    showModal('Waktu Habis!', 'Waktu pengerjaan 90 menit telah habis. Jawabanmu akan otomatis dikumpulkan sekarang.', 'info', () => {
+                        finalizeAndSubmitExam();
+                    });
+                }
+            }, 1000);
+        }
+
+        function updateTimerDisplay() {
+            const mins = Math.floor(state.remainingSeconds / 60);
+            const secs = state.remainingSeconds % 60;
+            const formatted = `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+            const displayEl = document.getElementById('timer-display');
+            displayEl.textContent = formatted;
+
+            if (state.remainingSeconds <= UNLOCK_FINISH_THRESHOLD) {
+                displayEl.classList.remove('text-amber-300');
+                displayEl.classList.add('text-emerald-300');
+            }
+        }
+
+        // =========================================================================
+        // 5. RENDER SOAL, PILIHAN JAWABAN, RAGU-RAGU, & NAVIGASI
+        // =========================================================================
+        function renderQuestion(index) {
+            state.currentQuestionIndex = index;
+            const q = EXAM_QUESTIONS[index];
+
+            document.getElementById('q-number-badge').textContent = `Soal No. ${q.no}`;
+            document.getElementById('q-type-badge').textContent = q.type === 'PG' ? 'Pilihan Ganda' : 'Pilihan Ganda Kompleks';
+            document.getElementById('q-bab-badge').textContent = q.bab;
+
+            // Tampilkan stimulus (cerita pengantar / tabel jika ada)
+            const stimulusBox = document.getElementById('stimulus-box');
+            const stimulusTextEl = document.getElementById('stimulus-text');
+            if (q.stimulus && q.stimulus.trim() !== '') {
+                stimulusBox.classList.remove('hidden');
+                stimulusTextEl.innerHTML = q.stimulus;
+            } else {
+                stimulusBox.classList.add('hidden');
+                stimulusTextEl.innerHTML = '';
+            }
+
+            document.getElementById('question-text').innerHTML = `${q.no}. ${q.question}`;
+
+            const pgkHint = document.getElementById('pgk-hint');
+            const currentSelected = state.answers[q.no] || [];
+            if (q.type === 'PGK') {
+                pgkHint.classList.remove('hidden');
+                document.getElementById('pgk-count').textContent = currentSelected.length;
+            } else {
+                pgkHint.classList.add('hidden');
+            }
+
+            const optionsContainer = document.getElementById('options-container');
+            optionsContainer.innerHTML = '';
+
+            q.options.forEach(opt => {
+                const isSelected = currentSelected.includes(opt.key);
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.onclick = () => selectOption(q.no, opt.key, q.type);
+
+                btn.className = `w-full text-left p-3.5 sm:p-4 rounded-2xl border-2 transition-all flex items-start gap-3.5 btn-bounce ${
+                    isSelected
+                        ? 'bg-blue-50 border-blue-500 shadow-md ring-2 ring-blue-200'
+                        : 'bg-white border-slate-200 hover:border-blue-300 hover:bg-slate-50'
+                }`;
+
+                const indicatorIcon = q.type === 'PG'
+                    ? `<span class="w-8 h-8 rounded-full flex-shrink-0 flex items-center justify-center font-display font-bold text-sm uppercase border-2 ${
+                        isSelected ? 'bg-blue-600 text-white border-blue-600' : 'bg-slate-100 text-slate-600 border-slate-300'
+                      }">${opt.key}</span>`
+                    : `<span class="w-8 h-8 rounded-xl flex-shrink-0 flex items-center justify-center font-display font-bold text-sm uppercase border-2 ${
+                        isSelected ? 'bg-fuchsia-600 text-white border-fuchsia-600' : 'bg-slate-100 text-slate-600 border-slate-300'
+                      }">${isSelected ? '<i class="fa-solid fa-check"></i>' : opt.key}</span>`;
+
+                btn.innerHTML = `
+                    ${indicatorIcon}
+                    <span class="text-sm sm:text-base font-semibold ${isSelected ? 'text-blue-950' : 'text-slate-700'} pt-1 leading-snug">
+                        <strong class="uppercase mr-1">${opt.key}.</strong> ${opt.text}
+                    </span>
+                `;
+                optionsContainer.appendChild(btn);
+            });
+
+            document.getElementById('prev-btn').disabled = index === 0;
+            const nextBtn = document.getElementById('next-btn');
+            if (index === EXAM_QUESTIONS.length - 1) {
+                nextBtn.innerHTML = 'Soal Terakhir <i class="fa-solid fa-flag-checkered"></i>';
+                nextBtn.disabled = true;
+                nextBtn.classList.add('opacity-50', 'cursor-not-allowed');
+            } else {
+                nextBtn.innerHTML = 'Selanjutnya <i class="fa-solid fa-arrow-right"></i>';
+                nextBtn.disabled = false;
+                nextBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+            }
+
+            const doubtBtn = document.getElementById('doubt-btn');
+            const isDoubt = !!state.doubts[q.no];
+            if (isDoubt) {
+                doubtBtn.className = 'px-5 py-3 rounded-2xl bg-amber-400 text-amber-950 border-2 border-amber-500 font-bold text-sm sm:text-base shadow transition btn-bounce flex items-center gap-2';
+                document.getElementById('doubt-btn-text').textContent = 'Ditandai Ragu-ragu';
+            } else {
+                doubtBtn.className = 'px-5 py-3 rounded-2xl bg-amber-100 hover:bg-amber-200 text-amber-800 border-2 border-amber-300 font-bold text-sm sm:text-base transition btn-bounce flex items-center gap-2';
+                document.getElementById('doubt-btn-text').textContent = 'Ragu-ragu';
+            }
+
+            renderQuestionGrid();
+        }
+
+        function selectOption(qNo, optionKey, type) {
+            if (!state.answers[qNo]) {
+                state.answers[qNo] = [];
+            }
+
+            if (type === 'PG') {
+                state.answers[qNo] = [optionKey];
+            } else if (type === 'PGK') {
+                const idx = state.answers[qNo].indexOf(optionKey);
+                if (idx > -1) {
+                    state.answers[qNo].splice(idx, 1);
+                } else {
+                    state.answers[qNo].push(optionKey);
+                }
+            }
+
+            renderQuestion(state.currentQuestionIndex);
+            updateFinishButtonState();
+        }
+
+        function toggleDoubt() {
+            const qNo = EXAM_QUESTIONS[state.currentQuestionIndex].no;
+            state.doubts[qNo] = !state.doubts[qNo];
+            renderQuestion(state.currentQuestionIndex);
+        }
+
+        function prevQuestion() {
+            if (state.currentQuestionIndex > 0) {
+                renderQuestion(state.currentQuestionIndex - 1);
+            }
+        }
+
+        function nextQuestion() {
+            if (state.currentQuestionIndex < EXAM_QUESTIONS.length - 1) {
+                renderQuestion(state.currentQuestionIndex + 1);
+            }
+        }
+
+        function renderQuestionGrid() {
+            const grid = document.getElementById('question-grid');
+            grid.innerHTML = '';
+
+            let answeredCount = 0;
+            let doubtCount = 0;
+
+            EXAM_QUESTIONS.forEach((q, idx) => {
+                const ans = state.answers[q.no] || [];
+                const isAnswered = ans.length >= 1;
+                const isDoubt = !!state.doubts[q.no];
+                const isCurrent = idx === state.currentQuestionIndex;
+
+                if (isAnswered) answeredCount++;
+                if (isDoubt) doubtCount++;
+
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.onclick = () => renderQuestion(idx);
+                btn.textContent = q.no;
+
+                let colorClass = 'bg-slate-100 text-slate-700 border-slate-300 hover:bg-slate-200';
+                if (isDoubt) {
+                    colorClass = 'bg-amber-400 text-amber-950 border-amber-500';
+                } else if (isAnswered) {
+                    colorClass = 'bg-emerald-500 text-white border-emerald-600';
+                }
+
+                const ringClass = isCurrent ? 'ring-4 ring-indigo-400 scale-105 z-10' : '';
+
+                btn.className = `h-10 rounded-xl font-display font-bold text-sm border-2 transition flex items-center justify-center ${colorClass} ${ringClass}`;
+                grid.appendChild(btn);
+            });
+
+            document.getElementById('stat-answered').textContent = answeredCount;
+            document.getElementById('stat-doubt').textContent = doubtCount;
+            document.getElementById('stat-unanswered').textContent = EXAM_QUESTIONS.length - answeredCount;
+        }
+
+        // =========================================================================
+        // 6. VALIDASI TOMBOL SELESAI (SEMUA SOAL DIJAWAB & SISA WAKTU <= 30 MENIT)
+        // =========================================================================
+        function getUnansweredQuestions() {
+            const incomplete = [];
+            EXAM_QUESTIONS.forEach(q => {
+                const ans = state.answers[q.no] || [];
+                if (ans.length < 1) {
+                    incomplete.push(q.no);
+                }
+            });
+            return incomplete;
+        }
+
+        function updateFinishButtonState() {
+            const finishBtn = document.getElementById('finish-btn');
+            const lockInfo = document.getElementById('finish-lock-info');
+            const lockReason = document.getElementById('finish-lock-reason');
+
+            const incomplete = getUnansweredQuestions();
+            const isTimeAllowed = state.remainingSeconds <= UNLOCK_FINISH_THRESHOLD;
+
+            if (!isTimeAllowed) {
+                const waitSeconds = state.remainingSeconds - UNLOCK_FINISH_THRESHOLD;
+                const waitMins = Math.ceil(waitSeconds / 60);
+                finishBtn.disabled = true;
+                lockInfo.className = 'p-3 rounded-2xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-bold leading-relaxed';
+                lockReason.innerHTML = `Tombol Selesai terkunci. Hanya bisa diklik saat sisa waktu <strong>30 menit</strong> atau kurang (tunggu sekitar <strong>${waitMins} menit</strong> lagi).`;
+            } else if (incomplete.length > 0) {
+                finishBtn.disabled = true;
+                lockInfo.className = 'p-3 rounded-2xl bg-amber-50 border border-amber-200 text-amber-800 text-xs font-bold leading-relaxed';
+                lockReason.innerHTML = `Sisa waktu sudah &le; 30 menit, namun masih ada <strong>${incomplete.length} soal</strong> yang belum dikerjakan (No: ${incomplete.slice(0, 5).join(', ')}${incomplete.length > 5 ? ', ...' : ''}).`;
+            } else {
+                finishBtn.disabled = false;
+                lockInfo.className = 'p-3 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-bold leading-relaxed';
+                lockReason.innerHTML = `<i class="fa-solid fa-unlock mr-1"></i> Semua soal sudah dikerjakan & sisa waktu memenuhi syarat. Silakan klik <strong>Selesai & Kumpulkan</strong>!`;
+            }
+        }
+
+        function attemptFinishExam() {
+            const incomplete = getUnansweredQuestions();
+            if (state.remainingSeconds > UNLOCK_FINISH_THRESHOLD) {
+                showModal('Belum Waktunya Selesai', 'Tombol Selesai hanya bisa diklik saat sisa waktu ujian 30 menit atau kurang.', 'warning');
+                return;
+            }
+            if (incomplete.length > 0) {
+                showModal('Soal Belum Lengkap', `Masih ada soal yang belum dikerjakan: Nomor ${incomplete.join(', ')}. Harap kerjakan semua soal terlebih dahulu sebelum mengumpulkan!`, 'warning');
+                return;
+            }
+
+            showModal(
+                'Kumpulkan Jawaban?',
+                'Apakah kamu yakin ingin menyelesaikan ujian sekarang? Jawaban yang sudah dikumpulkan tidak dapat diubah kembali.',
+                'confirm',
+                () => finalizeAndSubmitExam()
+            );
+        }
+
+        // =========================================================================
+        // 7. PERHITUNGAN POIN BENAR SESUAI PEDOMAN PENSKORAN SENI BUDAYA (NO 1-25)
+        // =========================================================================
+        function calculateExamResult() {
+            let totalPoints = 0;
+            const maxTotalPoints = 30; // 20 soal PG (skor 1 = 20 poin) + 5 soal PGK (skor 2 = 10 poin)
+            const details = [];
+
+            EXAM_QUESTIONS.forEach(q => {
+                const userAns = (state.answers[q.no] || []).slice().sort();
+                const correctAns = q.answer.slice().sort();
+                let earned = 0;
+                let maxPoint = q.type === 'PG' ? 1 : 2;
+                let status = 'Salah';
+
+                if (q.type === 'PG') {
+                    if (userAns.length === 1 && userAns[0] === correctAns[0]) {
+                        earned = 1;
+                        status = 'Benar';
+                    }
+                } else if (q.type === 'PGK') {
+                    // Pedoman Penskoran PGK (No 21-25) dari KUNCI JAWABAN DAN PENILAIAN SENI BUDAYA:
+                    // Skor 2: Semua kunci jawaban benar dipilih lengkap dan tidak ada pilihan salah (0 salah).
+                    // Skor 1 (Toleransi):
+                    //   - Melewatkan 1-2 kunci benar tanpa memilih salah (0 salah, minimal 1 benar); ATAU
+                    //   - Memilih mayoritas kunci benar disertai maksimal 1 pilihan salah:
+                    //     * Untuk 2 kunci (No. 22): 1 benar + 1 salah
+                    //     * Untuk 3 kunci (No. 21, 23, 25): 2 benar + 1 salah
+                    //     * Untuk 4 kunci (No. 24): 3 benar + 1 salah
+                    // Skor 0: Selain di atas, atau menyilang semua opsi (A-E), atau kosong.
+                    const totalKeys = correctAns.length;
+                    const correctSelected = userAns.filter(ans => correctAns.includes(ans)).length;
+                    const wrongSelected = userAns.filter(ans => !correctAns.includes(ans)).length;
+
+                    if (userAns.length === 0 || userAns.length === q.options.length) {
+                        earned = 0;
+                        status = 'Salah';
+                    } else if (correctSelected === totalKeys && wrongSelected === 0) {
+                        earned = 2;
+                        status = 'Benar Sempurna';
+                    } else if (wrongSelected === 0 && correctSelected >= 1) {
+                        earned = 1;
+                        status = 'Benar Sebagian';
+                    } else if (wrongSelected === 1 && correctSelected === totalKeys - 1) {
+                        earned = 1;
+                        status = 'Benar Sebagian';
+                    } else {
+                        earned = 0;
+                        status = 'Salah';
+                    }
+                }
+
+                totalPoints += earned;
+
+                const userAnsText = userAns.length > 0
+                    ? userAns.map(k => {
+                        const found = q.options.find(o => o.key === k);
+                        return `${k}. ${found ? found.text : ''}`;
+                    }).join(' | ')
+                    : '(Tidak dijawab)';
+
+                const correctAnsText = correctAns.map(k => {
+                    const found = q.options.find(o => o.key === k);
+                    return `${k}. ${found ? found.text : ''}`;
+                }).join(' | ');
+
+                details.push({
+                    no: q.no,
+                    type: q.type === 'PG' ? 'Pilihan Ganda' : 'PG Kompleks',
+                    question: q.question,
+                    userKeys: userAns.join(', ') || '-',
+                    correctKeys: correctAns.join(', '),
+                    userAnsText,
+                    correctAnsText,
+                    explanation: q.explanation || '',
+                    earned,
+                    maxPoint,
+                    status
+                });
+            });
+
+            return {
+                student: state.student,
+                submittedAt: new Date().toLocaleString('id-ID', { dateStyle: 'full', timeStyle: 'medium' }) + ' WIB',
+                totalPoints,
+                maxTotalPoints,
+                details
+            };
+        }
+
+        function finalizeAndSubmitExam() {
+            clearInterval(state.timerInterval);
+            state.isSubmitted = true;
+
+            const resultData = calculateExamResult();
+            localStorage.setItem(STORAGE_KEY_COMPLETED, JSON.stringify(resultData));
+
+            renderResultPage(resultData);
+        }
+
+        function viewSavedResult() {
+            const saved = localStorage.getItem(STORAGE_KEY_COMPLETED);
+            if (saved) {
+                const resultData = JSON.parse(saved);
+                renderResultPage(resultData);
+            }
+        }
+
+        // =========================================================================
+        // 8. RENDER HALAMAN HASIL (ALA GOOGLE FORM LENGKAP - HANYA POIN BENAR)
+        // =========================================================================
+        function renderResultPage(result) {
+            document.getElementById('login-section').classList.add('hidden');
+            document.getElementById('exam-section').classList.add('hidden');
+            document.getElementById('timer-container').classList.add('hidden');
+            document.getElementById('result-section').classList.remove('hidden');
+
+            document.getElementById('res-total-points').textContent = result.totalPoints;
+            document.getElementById('res-max-points').textContent = `/ ${result.maxTotalPoints}`;
+            document.getElementById('res-name').textContent = result.student.name;
+            document.getElementById('res-absen').textContent = result.student.absen;
+            document.getElementById('res-class').textContent = result.student.className;
+            document.getElementById('res-date').textContent = result.submittedAt;
+
+            const reviewList = document.getElementById('google-form-review-list');
+            reviewList.innerHTML = '';
+
+            result.details.forEach(item => {
+                const isFullCorrect = item.earned === item.maxPoint;
+                const isPartial = item.earned > 0 && item.earned < item.maxPoint;
+
+                let borderClass = 'border-rose-400 bg-rose-50/30';
+                let badgeHtml = `<span class="px-3 py-1 rounded-full bg-rose-100 text-rose-800 font-bold text-xs"><i class="fa-solid fa-xmark mr-1"></i> Salah (0 Poin)</span>`;
+
+                if (isFullCorrect) {
+                    borderClass = 'border-emerald-400 bg-emerald-50/30';
+                    badgeHtml = `<span class="px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 font-bold text-xs"><i class="fa-solid fa-check mr-1"></i> Benar (+${item.earned} Poin)</span>`;
+                } else if (isPartial) {
+                    borderClass = 'border-amber-400 bg-amber-50/30';
+                    badgeHtml = `<span class="px-3 py-1 rounded-full bg-amber-100 text-amber-800 font-bold text-xs"><i class="fa-solid fa-circle-half-stroke mr-1"></i> Benar Sebagian (+${item.earned} Poin)</span>`;
+                }
+
+                const card = document.createElement('div');
+                card.className = `p-4 sm:p-5 rounded-2xl border-l-8 border ${borderClass} shadow-sm`;
+                card.innerHTML = `
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                        <span class="font-display font-bold text-base text-slate-800">Soal No. ${item.no} <span class="text-xs font-normal text-slate-500">(${item.type} • Maks ${item.maxPoint} Poin)</span></span>
+                        ${badgeHtml}
+                    </div>
+                    <p class="text-sm text-slate-700 font-semibold mb-3">${item.question}</p>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5 text-xs sm:text-sm mb-2.5">
+                        <div class="p-3 rounded-xl bg-white border border-slate-200">
+                            <span class="font-bold text-slate-400 block mb-0.5">Jawaban Kamu:</span>
+                            <span class="font-bold ${isFullCorrect ? 'text-emerald-700' : (isPartial ? 'text-amber-700' : 'text-rose-700')}">${item.userAnsText}</span>
+                        </div>
+                        <div class="p-3 rounded-xl bg-white border border-emerald-200">
+                            <span class="font-bold text-emerald-600 block mb-0.5">Kunci Jawaban Benar:</span>
+                            <span class="font-bold text-slate-800">${item.correctAnsText}</span>
+                        </div>
+                    </div>
+                    <div class="p-2.5 rounded-xl bg-sky-50/80 border border-sky-200 text-xs text-sky-900">
+                        <strong><i class="fa-solid fa-lightbulb text-amber-500 mr-1"></i> Pembahasan:</strong> ${item.explanation}
+                    </div>
+                `;
+                reviewList.appendChild(card);
+            });
+        }
+
+        // =========================================================================
+        // 9. FITUR UNDUH PDF HASIL UJIAN DENGAN TABEL LENGKAP DI DALAMNYA
+        // =========================================================================
+        function downloadPDF() {
+            const result = JSON.parse(localStorage.getItem(STORAGE_KEY_COMPLETED));
+            if (!result) return;
+
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF('p', 'mm', 'a4');
+
+            // Header Dokumen PDF
+            doc.setFillColor(124, 58, 237);
+            doc.rect(0, 0, 210, 32, 'F');
+
+            doc.setTextColor(255, 255, 255);
+            doc.setFont('helvetica', 'bold');
+            doc.setFontSize(14);
+            doc.text('HASIL PENILAIAN SUMANTIF AKHIR SEMESTER (PSAS)', 105, 13, { align: 'center' });
+
+            doc.setFontSize(10);
+            doc.setFont('helvetica', 'normal');
+            doc.text('Mata Pelajaran: Seni Budaya • Kelas V (Lima) • SDN 2 Rancangkencono', 105, 21, { align: 'center' });
+            doc.text('Tahun Pelajaran 2026/2027 - Wilayah Bidang Pendidikan Kec. Lamongan', 105, 27, { align: 'center' });
+
+            // Tabel Identitas Siswa & Total Poin Benar
+            doc.autoTable({
+                startY: 38,
+                theme: 'grid',
+                headStyles: { fillColor: [219, 39, 119], textColor: 255, fontStyle: 'bold' },
+                styles: { fontSize: 9.5, cellPadding: 3 },
+                head: [['Identitas Peserta Ujian', 'Keterangan', 'Total Poin Benar']],
+                body: [
+                    ['Nama Siswa', result.student.name, { content: `POIN BENAR:\n${result.totalPoints} / ${result.maxTotalPoints}`, rowSpan: 4, styles: { halign: 'center', valign: 'middle', fontSize: 16, fontStyle: 'bold', textColor: [124, 58, 237], fillColor: [245, 243, 255] } }],
+                    ['No Absen', result.student.absen],
+                    ['Kelas', result.student.className],
+                    ['Tanggal Ujian', result.submittedAt]
+                ]
+            });
+
+            // Tabel Rincian Hasil Per Soal (Nomor 1 - 25)
+            const tableRows = result.details.map(item => [
+                item.no,
+                item.type,
+                item.userKeys,
+                item.correctKeys,
+                `${item.earned} / ${item.maxPoint}`,
+                item.status
+            ]);
+
+            doc.autoTable({
+                startY: doc.lastAutoTable.finalY + 8,
+                theme: 'striped',
+                headStyles: { fillColor: [16, 185, 129], textColor: 255, fontStyle: 'bold', halign: 'center' },
+                columnStyles: {
+                    0: { halign: 'center', cellWidth: 14 },
+                    1: { cellWidth: 34 },
+                    2: { halign: 'center', cellWidth: 32 },
+                    3: { halign: 'center', cellWidth: 32 },
+                    4: { halign: 'center', cellWidth: 24 },
+                    5: { halign: 'center', fontStyle: 'bold' }
+                },
+                styles: { fontSize: 8.5, cellPadding: 2.5 },
+                head: [['No', 'Bentuk Soal', 'Jawaban Siswa', 'Kunci', 'Poin', 'Status']],
+                body: tableRows,
+                didParseCell: function (data) {
+                    if (data.section === 'body' && data.column.index === 5) {
+                        if (data.cell.raw.includes('Benar Sempurna') || data.cell.raw === 'Benar') {
+                            data.cell.styles.textColor = [5, 150, 105];
+                        } else if (data.cell.raw.includes('Sebagian')) {
+                            data.cell.styles.textColor = [217, 119, 6];
+                        } else {
+                            data.cell.styles.textColor = [225, 29, 72];
+                        }
+                    }
+                }
+            });
+
+            // Footer PDF
+            const finalY = doc.lastAutoTable.finalY + 10;
+            doc.setFontSize(8.5);
+            doc.setTextColor(100, 116, 139);
+            doc.text('Dokumen ini dicetak otomatis dari Sistem Ujian PSAS Seni Budaya Kelas 5 - SDN 2 Rancangkencono.', 14, finalY);
+
+            const cleanName = result.student.name.replace(/[^a-zA-Z0-9]/g, '_');
+            doc.save(`Hasil_PSAS_SeniBudaya_Kls5_${cleanName}_Absen${result.student.absen}.pdf`);
+        }
+
+        // =========================================================================
+        // 10. MODAL DIALOG KUSTOM (PENGGANTI ALERT & CONFIRM)
+        // =========================================================================
+        function showModal(title, message, type = 'info', onConfirm = null) {
+            const modal = document.getElementById('custom-modal');
+            const iconBox = document.getElementById('modal-icon');
+            const titleEl = document.getElementById('modal-title');
+            const msgEl = document.getElementById('modal-message');
+            const okBtn = document.getElementById('modal-ok-btn');
+            const cancelBtn = document.getElementById('modal-cancel-btn');
+
+            titleEl.textContent = title;
+            msgEl.textContent = message;
+
+            if (type === 'warning') {
+                iconBox.className = 'w-16 h-16 mx-auto mb-4 rounded-full flex items-center justify-center text-3xl bg-amber-100 text-amber-500';
+                iconBox.innerHTML = '<i class="fa-solid fa-triangle-exclamation"></i>';
+            } else if (type === 'error') {
+                iconBox.className = 'w-16 h-16 mx-auto mb-4 rounded-full flex items-center justify-center text-3xl bg-rose-100 text-rose-500';
+                iconBox.innerHTML = '<i class="fa-solid fa-circle-xmark"></i>';
+            } else if (type === 'success') {
+                iconBox.className = 'w-16 h-16 mx-auto mb-4 rounded-full flex items-center justify-center text-3xl bg-emerald-100 text-emerald-500';
+                iconBox.innerHTML = '<i class="fa-solid fa-circle-check"></i>';
+            } else {
+                iconBox.className = 'w-16 h-16 mx-auto mb-4 rounded-full flex items-center justify-center text-3xl bg-blue-100 text-blue-500';
+                iconBox.innerHTML = '<i class="fa-solid fa-circle-question"></i>';
+            }
+
+            if (type === 'confirm') {
+                cancelBtn.classList.remove('hidden');
+                okBtn.textContent = 'Ya, Kumpulkan';
+            } else {
+                cancelBtn.classList.add('hidden');
+                okBtn.textContent = 'Mengerti';
+            }
+
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+
+            okBtn.onclick = () => {
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+                if (onConfirm) onConfirm();
+            };
+
+            cancelBtn.onclick = () => {
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+            };
+        }
+    </script>
+</body>
+</html>
